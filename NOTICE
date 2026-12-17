@@ -1,0 +1,11 @@
+m3gui
+Copyright 2026 RedArtem39
+
+Third-party material:
+
+- src/m3/shapes.cpp ports the RoundedPolygon / Morph geometry of androidx.graphics:graphics-shapes and the
+  MaterialShapes and LoadingIndicator definitions of androidx.compose.material3.
+  Copyright The Android Open Source Project, Apache License 2.0.
+- assets/fonts/GoogleSansFlex.ttf: Google Sans Flex, Copyright Google LLC,
+  SIL Open Font License 1.1 (https://openfontlicense.org), see assets/fonts/OFL.txt.
+- assets/fonts/MaterialSymbolsRounded.ttf: Material Symbols, Copyright Google LLC, Apache License 2.0.

@@ -1,0 +1,31 @@
+[package]
+name = "m3gui"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/RedArtem39/m3gui"
+description = "Material 3 Expressive GUI framework (C++ core, safe Rust API)"
+links = "m3gui"
+build = "rust/build.rs"
+autoexamples = false
+
+[lib]
+path = "rust/src/lib.rs"
+
+[dependencies]
+
+[[example]]
+name = "counter"
+path = "rust/examples/counter.rs"
+
+[[example]]
+name = "kitchen"
+path = "rust/examples/kitchen.rs"
+
+[[example]]
+name = "todo"
+path = "rust/examples/todo.rs"
+
+[[example]]
+name = "stress"
+path = "rust/examples/stress.rs"
