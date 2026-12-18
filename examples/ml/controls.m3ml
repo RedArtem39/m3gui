@@ -1,0 +1,45 @@
+Window {
+    id: win
+    title: "Controls"
+    width: 640; height: 520
+    property string picked: "—"
+
+    ColumnLayout {
+        anchors { fill: parent; margins: 24 }
+        spacing: 16
+
+        TabBar {
+            id: tabs
+            Layout.fillWidth: true
+            TabButton { text: "Один" }
+            TabButton { text: "Два" }
+            TabButton { text: "Три" }
+        }
+        Text { text: "Вкладка " + (tabs.currentIndex + 1) + ", выбрано: " + win.picked; font.pixelSize: 18 }
+
+        RowLayout {
+            spacing: 12
+            ComboBox { id: combo; label: "Цвет"; model: ["Красный", "Зелёный", "Синий"]; onActivated: win.picked = currentText }
+            SpinBox { id: spin; from: 0; to: 10; value: 3 }
+            Chip { text: "Фильтр"; checkable: true }
+            Chip { text: "Закрыть"; closable: true }
+        }
+        RowLayout {
+            spacing: 12
+            Button { text: "Меню"; onClicked: menu.open()
+                Menu { id: menu
+                    MenuItem { text: "Первый"; onTriggered: win.picked = "menu 1" }
+                    MenuItem { text: "Второй"; onTriggered: win.picked = "menu 2" }
+                    MenuSeparator {}
+                    MenuItem { text: "Диалог…"; onTriggered: dlg.open() }
+                }
+            }
+            Button { text: "Snackbar"; variant: "tonal"; onClicked: snack.show("Готово!") }
+            Icon { name: "favorite"; size: 32; color: "#d32f2f" }
+        }
+        Item { Layout.fillHeight: true }
+    }
+    Fab { icon.name: "add"; anchors { right: parent.right; bottom: parent.bottom; margins: 24 }; onClicked: win.picked = "fab" }
+    Dialog { id: dlg; title: "Привет"; text: "Это диалог m3ml."; standardButtons: Dialog.Ok | Dialog.Cancel; onAccepted: win.picked = "OK" }
+    Snackbar { id: snack; actionText: "Undo" }
+}

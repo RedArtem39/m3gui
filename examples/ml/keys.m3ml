@@ -1,0 +1,24 @@
+import M3
+
+Window {
+    title: "Keys & Shortcut"
+    width: 480; height: 360
+    property int count: 0
+    property string last: "—"
+
+    Shortcut { sequence: "Ctrl+S"; onActivated: { last = "Ctrl+S"; count++ } }
+    Shortcut { sequences: ["F5", "Ctrl+R"]; onActivated: { last = "refresh"; count += 10 } }
+
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Q) { last = "Q (Keys.onPressed)"; event.accepted = true }
+    }
+    Keys.onReturnPressed: last = "Enter"
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 12
+        Label { text: "Последнее: " + last; font.pixelSize: 20 }
+        Label { text: "Счётчик: " + count; font.pixelSize: 20 }
+        Label { text: "Ctrl+S  F5/Ctrl+R  Q  Enter" }
+    }
+}

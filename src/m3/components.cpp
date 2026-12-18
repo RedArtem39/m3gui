@@ -69,6 +69,7 @@ class TextW : public Widget {
   float wrapW_ = -1;
 };
 
+Element TextEx(TextProps p) { return makeElement<TextW>(p); }
 Element Text(std::string s, TextStyle st, Color color) {
   TextProps p; p.text = std::move(s); p.style = st; p.color = color; p.hasColor = true;
   return makeElement<TextW>(p);

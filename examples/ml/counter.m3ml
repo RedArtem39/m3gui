@@ -1,0 +1,27 @@
+Window {
+    id: win
+    title: "Counter"
+    width: 420; height: 360
+
+    property int count: 0
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 16
+
+        Text {
+            text: "Clicked " + win.count + " times"
+            font.pixelSize: 24
+        }
+        Row {
+            spacing: 12
+            Button { text: "Add"; onClicked: win.count++ }
+            Button { text: "Reset"; variant: "outlined"; onClicked: win.count = 0 }
+        }
+        Rectangle {
+            width: 40 + win.count * 20; height: 12; radius: 6
+            color: win.count > 5 ? "#d32f2f" : "#6750a4"
+            Behavior on width { NumberAnimation { duration: 200 } }
+        }
+    }
+}

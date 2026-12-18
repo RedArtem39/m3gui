@@ -1,0 +1,52 @@
+Window {
+    id: root
+    title: "Todo"
+    width: 480; height: 640
+
+    property int done: 0
+    function remaining() { let n = 0; for (let i = 0; i < tasks.count; i++) if (!tasks.get(i).done) n++; return n }
+
+    ListModel {
+        id: tasks
+        ListElement { title: "Написать JS движок"; done: true }
+        ListElement { title: "Сделать m3ml"; done: false }
+        ListElement { title: "Выпить чаю"; done: false }
+    }
+
+    Rectangle {
+        id: header
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        height: 72
+        color: "primaryContainer"
+        Text {
+            anchors.centerIn: parent
+            text: "Осталось: " + root.remaining()
+            font.pixelSize: 26
+        }
+    }
+
+    RowLayout {
+        id: bar
+        anchors { left: parent.left; right: parent.right; top: header.bottom; margins: 16 }
+        TextField { id: input; Layout.fillWidth: true; label: "Новая задача" }
+        Button {
+            text: "Добавить"
+            onClicked: { if (input.text.length) { tasks.append({ title: input.text, done: false }); input.text = "" } }
+        }
+    }
+
+    Column {
+        anchors { left: parent.left; right: parent.right; top: bar.bottom; topMargin: 24; leftMargin: 16 }
+        spacing: 8
+        Repeater {
+            model: tasks
+            delegate: Row {
+                spacing: 12
+                CheckBox { checked: done; onToggled: tasks.setProperty(index, "done", checked) }
+                Text { text: title; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 18; color: done ? "gray" : "black" }
+            }
+        }
+    }
+
+    Timer { interval: 1000; running: true; repeat: true; onTriggered: root.done++ }
+}

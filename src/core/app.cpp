@@ -5,6 +5,7 @@
 #include <thread>
 #include "../platform/platform.hpp"
 #include <cstdio>
+#include <cctype>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
@@ -21,6 +22,7 @@ struct App::Impl {
   std::vector<std::string> script;
   size_t sp = 0;
   int waitFrames = 0;
+  double pauseUntil = 0;
   int cursorKind = 0; bool textInput = false;
   int lastW = 0, lastH = 0; bool needFull = true;
 };
@@ -127,6 +129,7 @@ void App::keyEvent(const KeyEvent& e) {
   for (auto it = overlays_.rbegin(); it != overlays_.rend(); ++it) if ((*it)->interactive()) { if ((*it)->onKey(e)) { dirty_ = true; return; } break; }
   if (focus_ && !focus_->focusVisible && e.key != Key::Escape) focus_->focusVisible = true;
   if (focus_ && focus_->onKey(e)) { dirty_ = true; return; }
+  if (keyHook && keyHook(e)) { dirty_ = true; return; }
   if (e.key == Key::Tab) { focusNext(e.shift); dirty_ = true; }
 }
 
@@ -197,9 +200,17 @@ void App::secondaryClick() {
   for (; h; h = h->parent) if (h->onContext(pointer_)) { dirty_ = true; break; }
 }
 
+void App::wakeIn(double seconds) {
+  double t = nowS() + std::max(0.0, seconds);
+  if (wakeAt_ <= 0 || t < wakeAt_) wakeAt_ = t;
+}
+
 void App::handleEvents(bool wait) {
   std::vector<plat::Event> evs;
-  d_->win->waitEvents(wait ? 250 : 0, evs);
+  int timeout = 250;
+  if (wakeAt_ > 0) timeout = std::max(0, std::min(250, (int)((wakeAt_ - nowS()) * 1000.0) + 1));
+  d_->win->waitEvents(wait ? timeout : 0, evs);
+  if (wakeAt_ > 0 && nowS() >= wakeAt_) { wakeAt_ = 0; dirty_ = true; }
   auto toDp = [&](float x, float y) { return Vec2{x / userScale_, y / userScale_}; };
   // A click or a key may change the application state. Widgets must be rebuilt from that state before the next
   // such event reaches them, or e.g. a field cleared by Enter gets its old text back from the following keystroke.
@@ -238,6 +249,7 @@ void App::screenshot(const std::string& path) {
 }
 
 void App::runScript() {
+  if (d_->pauseUntil > 0) { if (nowS() < d_->pauseUntil) { wakeIn(0.05); return; } d_->pauseUntil = 0; }
   if (d_->waitFrames > 0) { d_->waitFrames--; dirty_ = true; return; }
   while (d_->sp < d_->script.size()) {
     std::stringstream ss(d_->script[d_->sp++]);
@@ -245,6 +257,7 @@ void App::runScript() {
     if (c == "move") { float x, y; ss >> x >> y; pointerMove({x, y}); }
     else if (c == "down") { pointerButton(true, pointer_); dirty_ = true; return; }
     else if (c == "up") { pointerButton(false, pointer_); dirty_ = true; return; }
+    else if (c == "pause") { double sec = 0; ss >> sec; d_->pauseUntil = nowS() + sec; wakeIn(0.05); return; }   // real-time wait (seconds)
     else if (c == "wait") { ss >> d_->waitFrames; dirty_ = true; return; }
     else if (c == "scroll") { float dy; ss >> dy; scrollAt(pointer_, {0, dy}); dirty_ = true; }
     else if (c == "shot") { std::string p; ss >> p; screenshot(p); }
@@ -253,11 +266,13 @@ void App::runScript() {
     else if (c == "click") { float x, y; ss >> x >> y; pointerMove({x, y}); pointerButton(true, {x, y}); pointerButton(false, {x, y}); dirty_ = true; return; }
     else if (c == "key") {
       std::string n; ss >> n; KeyEvent k; std::string mod;
-      while (ss >> mod) { if (mod == "ctrl") k.ctrl = true; else if (mod == "shift") k.shift = true; }
+      while (ss >> mod) { if (mod == "ctrl") k.ctrl = true; else if (mod == "alt") k.alt = true; else if (mod == "shift") k.shift = true; }
       static const std::pair<const char*, Key> names[] = {{"left", Key::Left}, {"right", Key::Right}, {"up", Key::Up}, {"down", Key::Down},
         {"home", Key::Home}, {"end", Key::End}, {"backspace", Key::Backspace}, {"delete", Key::Delete}, {"enter", Key::Enter}, {"tab", Key::Tab},
         {"escape", Key::Escape}, {"space", Key::Space}, {"a", Key::A}, {"c", Key::C}, {"v", Key::V}, {"x", Key::X}, {"y", Key::Y}, {"z", Key::Z}};
       for (auto& p : names) if (n == p.first) k.key = p.second;
+      if (k.key == Key::Other && n.size() == 1) k.key = keyFromChar(n[0]);
+      if (k.key == Key::Other && n.size() >= 2 && n[0] == 'f' && std::isdigit((unsigned char)n[1])) k.key = (Key)((int)Key::F1 + std::atoi(n.c_str() + 1) - 1);
       keyEvent(k);
       dirty_ = true; return;     // one input per frame, like real typing
     }
@@ -281,7 +296,8 @@ void App::frame(float dt) {
   else reconcile(*root_, e, this);
   root_->measure(Constraints::tight(winW_, winH_));
   root_->place({0, 0, winW_, winH_});
-  animating_ = root_->tickTree(dt);
+  animating_ = root_->tickTree(dt) || animReq_;
+  animReq_ = false;
   overlays_.clear();
   collectOverlays(root_.get());
   for (Widget* ov : overlays_) {

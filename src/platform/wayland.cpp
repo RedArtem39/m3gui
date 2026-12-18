@@ -501,13 +501,15 @@ static Key mapSym(xkb_keysym_t s) {
     case XKB_KEY_Escape: return Key::Escape;
     case XKB_KEY_Tab: case XKB_KEY_ISO_Left_Tab: return Key::Tab;
     case XKB_KEY_space: return Key::Space;
-    case XKB_KEY_a: case XKB_KEY_A: return Key::A;
-    case XKB_KEY_c: case XKB_KEY_C: return Key::C;
-    case XKB_KEY_v: case XKB_KEY_V: return Key::V;
-    case XKB_KEY_x: case XKB_KEY_X: return Key::X;
-    case XKB_KEY_y: case XKB_KEY_Y: return Key::Y;
-    case XKB_KEY_z: case XKB_KEY_Z: return Key::Z;
-    default: return Key::Other;
+    case XKB_KEY_Page_Up: return Key::PageUp;
+    case XKB_KEY_Page_Down: return Key::PageDown;
+    case XKB_KEY_Insert: return Key::Insert;
+    case XKB_KEY_plus: case XKB_KEY_KP_Add: case XKB_KEY_equal: return Key::Plus;
+    case XKB_KEY_minus: case XKB_KEY_KP_Subtract: return Key::Minus;
+    default:
+      if (s >= XKB_KEY_F1 && s <= XKB_KEY_F12) return (Key)((int)Key::F1 + (s - XKB_KEY_F1));
+      if (s < 128) return keyFromChar((char)s);
+      return Key::Other;
   }
 }
 

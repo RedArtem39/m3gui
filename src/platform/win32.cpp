@@ -64,13 +64,15 @@ Key mapVk(WPARAM vk) {
     case VK_ESCAPE: return Key::Escape;
     case VK_TAB: return Key::Tab;
     case VK_SPACE: return Key::Space;
-    case 'A': return Key::A;
-    case 'C': return Key::C;
-    case 'V': return Key::V;
-    case 'X': return Key::X;
-    case 'Y': return Key::Y;
-    case 'Z': return Key::Z;
-    default: return Key::Other;
+    case VK_PRIOR: return Key::PageUp;
+    case VK_NEXT: return Key::PageDown;
+    case VK_INSERT: return Key::Insert;
+    case VK_OEM_PLUS: case VK_ADD: return Key::Plus;
+    case VK_OEM_MINUS: case VK_SUBTRACT: return Key::Minus;
+    default:
+      if (vk >= VK_F1 && vk <= VK_F12) return (Key)((int)Key::F1 + (vk - VK_F1));
+      if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return keyFromChar((char)vk);
+      return Key::Other;
   }
 }
 

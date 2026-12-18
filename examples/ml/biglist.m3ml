@@ -1,0 +1,29 @@
+Window {
+    id: win
+    title: "Big list"
+    width: 480; height: 640
+    property bool detail: false
+
+    ColumnLayout {
+        anchors.fill: parent
+        RowLayout {
+            Layout.margins: 12
+            Text { text: "100 000 строк, показано " + list.count; font.pixelSize: 18; Layout.fillWidth: true }
+            Switch { text: "Loader"; onToggled: win.detail = checked }
+        }
+        Loader {
+            active: win.detail
+            sourceComponent: Rectangle { width: 200; height: 40; color: "#ffd8e4"; radius: 12; Text { anchors.centerIn: parent; text: "из Loader" } }
+        }
+        ListView {
+            id: list
+            Layout.fillWidth: true; Layout.fillHeight: true
+            model: 100000
+            delegate: Rectangle {
+                height: 48
+                color: index % 2 ? "#f3edf7" : "#fef7ff"
+                Text { anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: 16 } text: "Строка #" + index; font.pixelSize: 16 }
+            }
+        }
+    }
+}

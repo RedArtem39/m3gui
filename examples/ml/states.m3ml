@@ -1,0 +1,41 @@
+Window {
+    id: win
+    title: "States"
+    width: 520; height: 420
+
+    Rectangle {
+        id: box
+        x: 40; y: 40; width: 80; height: 80; radius: 8
+        color: "#6750a4"
+
+        states: [
+            State { name: "moved"; when: area.pressed
+                PropertyChanges { target: box; x: 360; color: "#d32f2f"; radius: 40 }
+            },
+            State { name: "low"; when: lowSwitch.checked
+                PropertyChanges { target: box; y: 200; width: 160 }
+            }
+        ]
+        transitions: [
+            Transition { from: "*"; to: "*"
+                NumberAnimation { properties: "x,y,width,radius"; duration: 400; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: 400 }
+            }
+        ]
+        MouseArea { id: area; anchors.fill: parent }
+    }
+
+    Switch { id: lowSwitch; text: "Low"; anchors { left: parent.left; bottom: parent.bottom; margins: 20 } }
+
+    Rectangle {
+        id: spinner
+        width: 24; height: 24; radius: 12; color: "orange"
+        y: 340
+        SequentialAnimation on x {
+            loops: Animation.Infinite
+            NumberAnimation { from: 40; to: 400; duration: 900; easing.type: Easing.InOutSine }
+            PauseAnimation { duration: 200 }
+            NumberAnimation { from: 400; to: 40; duration: 900; easing.type: Easing.OutBounce }
+        }
+    }
+}

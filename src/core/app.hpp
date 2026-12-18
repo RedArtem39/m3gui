@@ -28,6 +28,9 @@ class App {
   Vec2 pointer() const { return pointer_; }
   float time() const { return time_; }
   void quit() { quit_ = true; }
+  // Embedders with their own animations/timers: keep frames coming (capped at ~60 fps) / schedule a frame in `seconds`.
+  void keepAnimating() { animReq_ = true; }
+  void wakeIn(double seconds);
   Widget* root() { return root_.get(); }
   Widget* hoveredWidget() const { return hovered_; }
   Widget* focused() const { return focus_; }
@@ -38,6 +41,8 @@ class App {
   void setClipboardText(const std::string& s);
   plat::Window& window();
   std::function<void(const std::string&, std::istream&)> scriptHook;
+  // called for key presses the focused widget did not consume (shortcuts, Keys.onPressed); return true if handled
+  std::function<bool(const KeyEvent&)> keyHook;
 
  private:
   void handleEvents(bool wait);
@@ -61,7 +66,8 @@ class App {
   float winW_ = 0, winH_ = 0, scale_ = 1, userScale_ = 1;
   std::atomic<bool> wakeFlag_{false};
   bool escapeQuits_ = false;
-  bool dirty_ = true, quit_ = false, animating_ = false, inFrame_ = false;
+  bool dirty_ = true, quit_ = false, animating_ = false, inFrame_ = false, animReq_ = false;
+  double wakeAt_ = 0;
   float time_ = 0;
   Vec2 pointer_{-1, -1};
   Widget* hovered_ = nullptr;

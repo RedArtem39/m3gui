@@ -13,6 +13,7 @@ struct TextProps {
   int maxLines = 0;       // 0 = unlimited
 };
 Element Text(std::string s, TextStyle st, Color color);
+Element TextEx(TextProps p);                 // full control (alignment, line limit)
 Element Text(std::string s, TextStyle st);   // onSurface
 Element Text(std::string s);                 // bodyLarge, onSurface
 

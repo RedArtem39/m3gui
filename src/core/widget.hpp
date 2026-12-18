@@ -48,7 +48,7 @@ class Widget {
   Vec2 measure(const Constraints& c);
   void place(Rect r);
   virtual void paint(Canvas& cv);
-  void paintTree(Canvas& cv);
+  virtual void paintTree(Canvas& cv);
   // advance animations; return true while still animating
   virtual bool tick(float dt) { return false; }
   bool tickTree(float dt);
